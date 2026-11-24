@@ -1,11 +1,12 @@
 ﻿# Yayın: sürüm numarasını artırır, sürüm notlarını işler, exe'yi publish klasörüne koyar.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\yayinla.ps1         aynı gün: derleme +1, yeni çalışma günü: gün +1
 #   ... -Yayin   GitHub'a gidecek sürüm (0.9.0.x -> 0.9.1.0), yalnızca kullanıcı "release" deyince
+#   ... -GitHub  numara aynı düzende artar, exe ayrıca GitHub'daki var olan sürümün klasörüne de konur (sürümün exe'si yenilenecekse)
 #   ... -Buyuk   büyük güncelleme (0.9.x -> 0.10.0.0), yalnızca kullanıcı isteyince
 #   ... -Dene    hiçbir şeyi değiştirmeden çıkacak numarayı yazar
 # Numara dört parça, Windows'taki dosya sürümüyle aynı: dönem.büyük.yayın.GGDD. Son parçanın son iki hanesi
 # gün içi derleme, öncesi yayından sonraki çalışma günü: 0.9.1.302 = v0.9.1'den sonra 3. gün, 2. derleme.
-param([switch]$Yayin, [switch]$Buyuk, [switch]$Dene)
+param([switch]$Yayin, [switch]$GitHub, [switch]$Buyuk, [switch]$Dene)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $utf8 = New-Object Text.UTF8Encoding $false
@@ -93,6 +94,16 @@ if (Test-Path $target) {
   Rename-Item $target $name
 }
 Copy-Item (Join-Path $root 'src\IsGunlugu\bin\Release\net48\IsGunlugu.exe') $target
+
+# 5. GitHub'a gidecek exe kendi sürüm klasöründe saklanır: publish\github\v0.9.1\IsGunlugu.exe ve derleme.txt.
+#    -Yayin yeni sürümün klasörünü açar; -GitHub var olan sürümün exe'sini bu derlemeyle yeniler.
+if ($Yayin -or $GitHub) {
+  $shelf = Join-Path $publish "github\v$release"
+  New-Item -ItemType Directory -Force $shelf | Out-Null
+  Copy-Item $target (Join-Path $shelf 'IsGunlugu.exe') -Force
+  [IO.File]::WriteAllText((Join-Path $shelf 'derleme.txt'), "GitHub: v$release`r`nDerleme: $full`r`nTarih: $today`r`n", $utf8)
+  "GitHub için: $shelf\IsGunlugu.exe ($full)"
+}
 
 [IO.File]::WriteAllText($clPath, ($lines -join $nl), $utf8)
 [IO.File]::WriteAllText($stateFile, "$full $today`r`n", $utf8)
