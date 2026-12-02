@@ -507,6 +507,14 @@ public partial class MainWindow : Window
 
     private void ShowShortcuts_Click(object sender, RoutedEventArgs e) => _viewModel.OpenHelpFromSettings();
 
+    // The signature's nickname opens the author's GitHub page in the default browser.
+    private void SignatureLink_Navigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        e.Handled = true;
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); }
+        catch (Exception) { }
+    }
+
     /// <summary>Another version's notes start from their top.</summary>
     private void ReleaseTab_Click(object sender, RoutedEventArgs e) => ReleaseScroll.ScrollToTop();
 

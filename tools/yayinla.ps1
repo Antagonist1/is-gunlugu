@@ -1,12 +1,14 @@
 ﻿# Yayın: sürüm numarasını artırır, sürüm notlarını işler, exe'yi publish klasörüne koyar.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\yayinla.ps1         aynı gün: derleme +1, yeni çalışma günü: gün +1
-#   ... -Yayin   GitHub'a gidecek sürüm (0.9.0.x -> 0.9.1.0), yalnızca kullanıcı "release" deyince
+#   ... -Yayin   GitHub'a gidecek sürüm (0.9.0.x -> 0.9.1.100), yalnızca kullanıcı "release" deyince
 #   ... -GitHub  numara aynı düzende artar, exe ayrıca GitHub'daki var olan sürümün klasörüne de konur (sürümün exe'si yenilenecekse)
-#   ... -Buyuk   büyük güncelleme (0.9.x -> 0.10.0.0), yalnızca kullanıcı isteyince
+#   ... -Buyuk   büyük güncelleme (0.9.x -> 0.10.0.100), yalnızca kullanıcı isteyince
 #   ... -Dene    hiçbir şeyi değiştirmeden çıkacak numarayı yazar
+#   ... -KasmaAtla  kasma testini (tests\Hiz\kasma-testi.ps1) çalıştırmaz; yalnızca kullanıcı isteyince (yanlış alarm, makine meşgul)
+# Kapı: derleme, birim testleri ve kasma testi geçmezse hiçbir şey değişmez.
 # Numara dört parça, Windows'taki dosya sürümüyle aynı: dönem.büyük.yayın.GGDD. Son parçanın son iki hanesi
-# gün içi derleme, öncesi yayından sonraki çalışma günü: 0.9.1.302 = v0.9.1'den sonra 3. gün, 2. derleme.
-param([switch]$Yayin, [switch]$GitHub, [switch]$Buyuk, [switch]$Dene)
+# gün içi derleme, öncesi yayından sonraki çalışma günü: 0.9.1.302 = v0.9.1'den itibaren 3. gün, 2. derleme; sayım 1'den başlar, yayın günü 1. gündür.
+param([switch]$Yayin, [switch]$GitHub, [switch]$Buyuk, [switch]$Dene, [switch]$KasmaAtla)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $utf8 = New-Object Text.UTF8Encoding $false
@@ -17,8 +19,8 @@ $state = [IO.File]::ReadAllText($stateFile).Trim() -split '\s+'
 $v = @($state[0].Split('.') | ForEach-Object { [int]$_ })
 $day = [math]::Floor($v[3] / 100); $build = $v[3] % 100
 $today = (Get-Date).ToString('yyyy-MM-dd')
-if ($Buyuk) { $v[1]++; $v[2] = 0; $day = 0; $build = 0 }
-elseif ($Yayin) { $v[2]++; $day = 0; $build = 0 }
+if ($Buyuk) { $v[1]++; $v[2] = 0; $day = 1; $build = 0 }
+elseif ($Yayin) { $v[2]++; $day = 1; $build = 0 }   # yayın günü 1. gündür (0.9.1.100)
 elseif ($state[1] -ne $today) { $day++; $build = 1 }   # ara verilen günler sayılmaz, yalnızca iş yapılan gün
 else { $build++ }
 if ($build -gt 99) { throw 'Bir günde 99 derlemeden fazlası numaraya sığmaz.' }
@@ -26,7 +28,7 @@ $v[3] = $day * 100 + $build
 $release = "$($v[0]).$($v[1]).$($v[2])"
 $full = "$release.$($v[3])"
 # Sürüm notlarında her çalışma gününün kendi başlığı var; yayın gününün başlığı yayının kendisi.
-$short = if ($day -eq 0) { $release } else { "$release.$day" }
+$short = if ($day -le 1) { $release } else { "$release.$day" }
 "Yeni sürüm: $full (programda $release, sürüm notlarında $short)"
 if ($Dene) { return }
 
@@ -35,6 +37,12 @@ dotnet build (Join-Path $root 'src\IsGunlugu\IsGunlugu.csproj') -c Release -nolo
 if ($LASTEXITCODE) { throw 'Derleme başarısız, hiçbir şey değişmedi.' }
 dotnet test (Join-Path $root 'tests\IsGunlugu.Tests\IsGunlugu.Tests.csproj') -nologo -v q | Select-String 'Başarılı!|Başarısız!|Passed!|Failed!' | Out-Host
 if ($LASTEXITCODE) { throw 'Testler başarısız, hiçbir şey değişmedi.' }
+# Kasma testi: gerçek pencerede sık işlemlerin süresi; sınırı aşan varsa yayın durur. Kendi geçici klasöründe çalışır (gerçek notlara dokunmaz).
+if ($KasmaAtla) { 'Kasma testi atlandı (-KasmaAtla).' }
+else {
+  & powershell -STA -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tests\Hiz\kasma-testi.ps1') | Out-Host
+  if ($LASTEXITCODE) { throw 'Kasma testi başarısız (bir işlem sınırı aştı), hiçbir şey değişmedi.' }
+}
 
 # 3. Sürüm notları: [Unreleased] maddeleri günün sürümüne taşınır, numarasız maddelere tam numara eklenir.
 $clPath = Join-Path $root 'CHANGELOG.md'

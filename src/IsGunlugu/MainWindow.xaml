@@ -3014,8 +3014,34 @@
                         <DockPanel>
                             <!-- The developer goes by the nickname only, on a fainter line under the version -->
                             <StackPanel DockPanel.Dock="Bottom" Margin="12,0,0,2">
-                                <TextBlock Text="{Binding AppVersion, StringFormat='Sürüm {0}'}" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" />
-                                <TextBlock FontSize="11.5" Margin="0,1,0,0"><Run Text="created by " Foreground="{DynamicResource MutedBrush}" /><Run Text="antagonist.g" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" /></TextBlock>
+                                <TextBlock Text="{Binding AppVersion, StringFormat='Sürüm {0}'}" FontSize="12.5" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}" />
+                                <!-- Signature (same look as Bütçe Takip): CLII between two fading lines, the nickname under it -->
+                                <Grid Margin="0,12,0,3" IsHitTestVisible="False">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Rectangle Grid.Column="0" Height="1" VerticalAlignment="Center" Fill="{DynamicResource InputBorderBrush}">
+                                        <Rectangle.OpacityMask>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#00000000" Offset="0" />
+                                                <GradientStop Color="#FF000000" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Rectangle.OpacityMask>
+                                    </Rectangle>
+                                    <TextBlock Grid.Column="1" Text="C&#x200A;&#x200A;L&#x200A;&#x200A;I&#x200A;&#x200A;I" Margin="9,0" FontFamily="Georgia" FontStyle="Italic" FontSize="17"
+                                               Foreground="{DynamicResource AccentBrush}" Opacity="0.75" />
+                                    <Rectangle Grid.Column="2" Height="1" VerticalAlignment="Center" Fill="{DynamicResource InputBorderBrush}">
+                                        <Rectangle.OpacityMask>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#FF000000" Offset="0" />
+                                                <GradientStop Color="#00000000" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Rectangle.OpacityMask>
+                                    </Rectangle>
+                                </Grid>
+                                <TextBlock FontSize="11.5" HorizontalAlignment="Center"><Run Text="created by " Foreground="{DynamicResource MutedBrush}" /><Hyperlink NavigateUri="https://github.com/Antagonist1" RequestNavigate="SignatureLink_Navigate" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" Cursor="Hand"><Hyperlink.Style><Style TargetType="Hyperlink"><Setter Property="TextDecorations" Value="None" /><Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="TextDecorations" Value="Underline" /></Trigger></Style.Triggers></Style></Hyperlink.Style>antagonist.g</Hyperlink></TextBlock>
                             </StackPanel>
                             <StackPanel>
                                 <RadioButton x:Name="SettingsTabLook" Style="{StaticResource SettingsTab}" GroupName="SettingsTabs" Content="Görünüm" IsChecked="True" />

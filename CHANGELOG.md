@@ -9,6 +9,12 @@ Program derleme numarasını göstermez. 1.6–1.8 diye çıkan eski sürümler 
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-02
+
+### Changed
+
+- imza: Ayarlar'ın sol altında "created by antagonist.g" artık ince çizgiler arasında silik bir CLII amblemiyle duruyor; açık ve koyu temada okunur. "antagonist.g" artık tıklanabiliyor, GitHub sayfasını açıyor [0.9.1.100]
+
 ## [0.9.0.2] - 2026-11-24
 
 ### Changed

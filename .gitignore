@@ -18,6 +18,8 @@ skills-lock.json
 
 # Design notes from the working sessions stay on this computer
 docs/superpowers/
+docs/rehber/
+DURUM.md
 
 # Only the desktop app is public: the phone app and the solution that holds it stay here
 src/IsGunlugu.Mobile/
