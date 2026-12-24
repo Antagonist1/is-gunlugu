@@ -73,6 +73,10 @@ public sealed class Settings
     [DataMember]
     public List<string>? SeenTours { get; set; }
 
+    /// <summary>New versions are fetched and put in place on their own; off, the app only says one is out.</summary>
+    [DataMember]
+    public bool AutoUpdate { get; set; }
+
     /// <summary>The small tour invitations. Null in settings written before they existed, which means on.</summary>
     [DataMember]
     public bool? TourInvites { get; set; }

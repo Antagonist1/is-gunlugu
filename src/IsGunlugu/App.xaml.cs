@@ -39,6 +39,9 @@ public partial class App : Application
         var isSessionOnly = paths.Count > 0;
         var startHidden = e.Args.Contains("--tray");
 
+        // Started by an update: the old copy is quitting, and the single-instance check below must not see it.
+        UpdateService.AfterStart(e.Args);
+
         if (!isSessionOnly && !BecomeOnlyInstance(startHidden))
         {
             Shutdown();
@@ -69,6 +72,12 @@ public partial class App : Application
             if (_viewModel.TakeTrayHint()) _tray.ShowHint();
         };
         _window.Closed += (_, _) => Shutdown();
+        _viewModel.UpdateRestart += () =>
+        {
+            UpdateService.StartNew();
+            Quit();
+        };
+        _viewModel.StartUpdateChecks();
 
         _hotKey = new GlobalHotKey(ShowQuickAdd);
         if (!_hotKey.IsWorking) _viewModel.QuickAddKeyTaken();

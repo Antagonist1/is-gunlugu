@@ -2083,7 +2083,11 @@ public partial class MainWindow : Window
     // Settings always opens on its first section.
     private void SettingsScrim_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (e.NewValue is true) SettingsTabLook.IsChecked = true;
+        if (e.NewValue is not true) return;
+
+        // Back from the guide, the shortcuts or the release notes: the Yardım tab they were opened from.
+        if (_viewModel.ReturningToSettings) SettingsTabHelp.IsChecked = true;
+        else SettingsTabLook.IsChecked = true;
     }
 
     private void SubTaskPanel_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)

@@ -116,6 +116,21 @@ public sealed partial class UserGuideView : UserControl
     {
         var side = new DockPanel { Margin = new Thickness(18, 22, 12, 12) };
 
+        // Opened from Settings: an arrow leads back there, as in the shortcuts and the release notes.
+        var back = new Button
+        {
+            Style = (Style)Application.Current.FindResource("IconButton"),
+            Content = Application.Current.FindResource("IconLeft"),
+            ToolTip = "Ayarlar'a dön (Esc)",
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, -6, 0, 6),
+        };
+        System.Windows.Automation.AutomationProperties.SetName(back, "Ayarlar'a dön");
+        back.SetBinding(System.Windows.Controls.Primitives.ButtonBase.CommandProperty, new Binding(nameof(MainViewModel.CloseUserGuideCommand)));
+        back.SetBinding(VisibilityProperty, new Binding(nameof(MainViewModel.HasSettingsToReturn)) { Converter = new BooleanToVisibilityConverter() });
+        DockPanel.SetDock(back, Dock.Top);
+        side.Children.Add(back);
+
         var brand = new TextBlock { Text = "İş Günlüğü Kılavuzu", FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(6, 0, 0, 12) };
         brand.Paint(TextBlock.ForegroundProperty, "InkBrush");
         DockPanel.SetDock(brand, Dock.Top);

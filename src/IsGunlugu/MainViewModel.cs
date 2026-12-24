@@ -123,13 +123,13 @@ public sealed partial class MainViewModel : ObservableObject
         MakeSelectedUndatedCommand = new RelayCommand(() => MoveSelectedToDay(Day.Undated));
         OpenUserGuideCommand = new RelayCommand(() =>
         {
-            IsSettingsOpen = false;
+            if (IsSettingsOpen) LeaveSettingsFor();
             IsUserGuideOpen = true;
         });
         CloseUserGuideCommand = new RelayCommand(() => IsUserGuideOpen = false);
         ShowReleaseNotesCommand = new RelayCommand(() =>
         {
-            IsSettingsOpen = false;
+            if (IsSettingsOpen) LeaveSettingsFor();
             IsReleaseNotesOpen = true;
         });
         CloseReleaseNotesCommand = new RelayCommand(() => IsReleaseNotesOpen = false);
@@ -256,6 +256,7 @@ public sealed partial class MainViewModel : ObservableObject
             _isReleaseNotesOpen = value;
             if (value) ResetReleaseNotes();
             Notify();
+            if (!value) ReturnToSettings();
         }
     }
 
@@ -264,7 +265,12 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsUserGuideOpen
     {
         get => _isUserGuideOpen;
-        set { _isUserGuideOpen = value; Notify(); }
+        set
+        {
+            _isUserGuideOpen = value;
+            Notify();
+            if (!value) ReturnToSettings();
+        }
     }
 
     private static IList<ReleaseNote> ReadReleaseNotes()
@@ -729,11 +735,17 @@ public sealed partial class MainViewModel : ObservableObject
             _echoRows = value;
             Notify();
             Notify(nameof(HasEchoRows));
+            Notify(nameof(ShowEchoRows));
             Notify(nameof(IsEmpty));
         }
     }
 
     public bool HasEchoRows => _echoRows.Count > 0;
+
+    /// <summary>The day's folded "✓ … bitti" heading hides these rows with the finished work.</summary>
+    public bool ShowEchoRows => HasEchoRows && !_echoFolded;
+
+    private bool _echoFolded;
     public bool HasFileError => _fileError is not null;
     public string? FileError => _fileError;
 
@@ -2120,19 +2132,29 @@ public sealed partial class MainViewModel : ObservableObject
         // The list follows the file, so what is arranged here is what the text says.
         var rows = entries.Select(e => ToRow(e, date, canReorder: true)).ToList();
 
-        // What was finished (or given up) that day waits folded at the bottom: "✓ 4 iş bitti".
+        // What was finished (or given up) that day waits folded at the bottom: "✓ 4 iş bitti". Work done here on a task
+        // that sits under another day folds with it, so a day's page shows the open work first and the done work after.
         var closed = rows.Where(r => r.Entry.IsFinished || r.Entry.IsDropped).ToList();
         var open = rows.Except(closed).ToList();
+        var echoes = IsSearching ? null : DayWork.Elsewhere(_document, date, _today);
+        var echoCount = echoes?.Count ?? 0;
         var groups = new List<DayGroup>();
         if (open.Count > 0) groups.Add(new DayGroup(null, null, open));
+        var folded = false;
         // A day with nothing left open has only its finished work to show: it is listed as it is, not folded.
         if (open.Count == 0 && closed.Count > 0) groups.Add(new DayGroup(null, null, closed));
-        else if (closed.Count > 0)
+        else if (closed.Count > 0 || (open.Count > 0 && echoCount > 0))
         {
-            var finished = closed.Count(r => r.Entry.IsFinished);
-            var dropped = closed.Count - finished;
-            var title = "✓ " + (finished > 0 ? $"{finished} iş bitti" : "") + (finished > 0 && dropped > 0 ? ", " : "") + (dropped > 0 ? $"{dropped} iptal" : "");
+            var finished = closed.Count(r => r.Entry.IsFinished) + (echoes?.Count(w => w.EntryDoneHere) ?? 0);
+            var dropped = closed.Count(r => !r.Entry.IsFinished);
+            var progressed = echoes?.Count(w => !w.EntryDoneHere) ?? 0;
+            var parts = new List<string>();
+            if (finished > 0) parts.Add($"{finished} iş bitti");
+            if (dropped > 0) parts.Add($"{dropped} iptal");
+            if (progressed > 0) parts.Add($"{progressed} ilerledi");
+            var title = "✓ " + string.Join(", ", parts);
             var shown = _openDoneDays.Contains(date);
+            folded = !shown;
             groups.Add(new DayGroup(title, new RelayCommand(() => ToggleDoneFold(date)), closed)
             {
                 Key = "bitenler",
@@ -2142,7 +2164,9 @@ public sealed partial class MainViewModel : ObservableObject
             });
         }
         Groups = groups;
-        if (!IsSearching) EchoRows = DayWork.Elsewhere(_document, date, _today).Select(ToEchoRow).ToList();
+        _echoFolded = folded;
+        if (echoes is not null) EchoRows = echoes.Select(ToEchoRow).ToList();
+        else Notify(nameof(ShowEchoRows));
     }
 
     private void BuildOpen(List<DayEntries> byDate)

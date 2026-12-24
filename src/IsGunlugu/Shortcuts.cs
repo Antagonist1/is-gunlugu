@@ -100,7 +100,31 @@ public sealed partial class MainViewModel
 
     private string _shortcutTab = ShortcutGroups[0];
     private string _shortcutQuery = "";
-    private bool _helpFromSettings;
+    private bool _backToSettings;
+
+    /// <summary>A window opened from Settings › Yardım is showing: it has a back arrow, and closing it brings Settings back.</summary>
+    public bool HasSettingsToReturn => _backToSettings;
+
+    /// <summary>True while Settings reopens after such a window, so it comes back on the tab it left.</summary>
+    public bool ReturningToSettings { get; private set; }
+
+    private void LeaveSettingsFor()
+    {
+        _backToSettings = true;
+        Notify(nameof(HasSettingsToReturn));
+        IsSettingsOpen = false;
+    }
+
+    private void ReturnToSettings()
+    {
+        if (!_backToSettings) return;
+
+        _backToSettings = false;
+        Notify(nameof(HasSettingsToReturn));
+        ReturningToSettings = true;
+        IsSettingsOpen = true;
+        ReturningToSettings = false;
+    }
 
     public bool IsHelpOpen
     {
@@ -115,19 +139,14 @@ public sealed partial class MainViewModel
                 ShortcutQuery = "";
                 return;
             }
-            if (_helpFromSettings)
-            {
-                _helpFromSettings = false;
-                IsSettingsOpen = true;
-            }
+            ReturnToSettings();
         }
     }
 
     /// <summary>Settings › Yardım › Kısayollar: the window shows over the screen, and closing it brings Settings back.</summary>
     public void OpenHelpFromSettings()
     {
-        _helpFromSettings = true;
-        IsSettingsOpen = false;
+        LeaveSettingsFor();
         IsHelpOpen = true;
     }
 

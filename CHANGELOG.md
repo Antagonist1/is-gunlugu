@@ -9,6 +9,20 @@ Program derleme numarasını göstermez. 1.6–1.8 diye çıkan eski sürümler 
 
 ## [Unreleased]
 
+Program artık yeni sürümü GitHub'dan kendisi buluyor ve tek tuşla kuruyor. Ayarlar'ın Yardım sekmesi düzenlendi ve kılavuzdan, kısayollardan, sürüm notlarından Ayarlar'a geri dönülüyor.
+
+### Added
+
+- güncelleme: açılışta ve her saat GitHub'a bakılır, yeni sürüm varsa altta bir şerit çıkar; Güncelle'ye basınca indirilir ve program yeniden açılır
+- kendiliğinden güncelle: Ayarlar › Yardım › Güncelleme'deki anahtar açılırsa yeni sürüm arka planda kurulur, yeniden başlatınca geçerli olur
+- şimdi denetle: Ayarlar'daki düğme yeni sürüm olup olmadığını hemen söyler
+- geri oku: kılavuz, kısayollar ve sürüm notları Ayarlar'dan açıldıysa sol üstteki ok ve Esc seni Ayarlar'ın Yardım sekmesine geri getirir
+
+### Changed
+
+- bitenler: başka günde duran bir işte bugün yapılan iş artık "✓ 2 iş bitti, 1 ilerledi" katlamasında; açık işler üstte kalır
+- yardım sekmesi: kullanmayı öğren, tanıtım, güncelleme ve sorun giderme diye başlıklara ayrıldı
+
 ## [0.9.1] - 2026-12-02
 
 ### Changed

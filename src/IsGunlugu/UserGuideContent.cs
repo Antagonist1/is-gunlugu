@@ -79,8 +79,8 @@ public sealed partial class UserGuideView
             R("İşe tıklamak", "Sağda paneli açar."),
             R(IconCell("IconEdit", "Kalem"), "İşi satırın içinde, ekleme kutusundaki gibi düzenler. [[Enter]] kaydeder, [[Esc]] vazgeçer."),
             R("Bugüne al", "Başka güne ait bitmemiş işi bugüne taşır.")));
-        P("Günün bitmiş ve iptal edilmiş işleri en altta, ince bir çizginin altında ~✓ 4 iş bitti~ satırında toplanır; kapalı gelir, basınca açılır. Günün bütün işleri bittiyse doğrudan listelenir.");
-        P("Bir işin alt işi başka bir gün yapıldıysa o gün listenin altında ~18 Kasım'daki iş~ gibi bir satır çıkar. Basınca işin durduğu gün açılır ve iş seçili gelir.");
+        P("Günün bitmiş ve iptal edilmiş işleri en altta, ince bir çizginin altında ~✓ 4 iş bitti~ satırında toplanır; kapalı gelir, basınca açılır. Başka günde duran bir işte o gün yapılan iş de aynı satırda toplanır (~✓ 2 iş bitti, 1 ilerledi~). Günün bütün işleri bittiyse doğrudan listelenir.");
+        P("Bir işin alt işi başka bir gün yapıldıysa o gün, bitenlerin satırı açılınca ~18 Kasım'daki iş~ gibi bir satır çıkar. Basınca işin durduğu gün açılır ve iş seçili gelir.");
         var gripWords = new StackPanel();
         gripWords.Children.Add(Spaced(Text("Soldaki altı nokta", 18, semiBold: true), 0, 8));
         gripWords.Children.Add(Spaced(Text("Satırın en solundaki noktalar taşımanın tutamağıdır. Tutup sürüklersin; tıklarsan yandaki menü açılır.", 15), 0, 8));
@@ -244,7 +244,7 @@ public sealed partial class UserGuideView
             R("Görünüm", "Tema: Sistem, Açık ya da Koyu. Sol panel: Yeni ya da Klasik. Yazma görünümü: Görsel ya da Metin."),
             R("Davranış", "Windows açılınca başlat, çarpıya basınca tepsiye küçült, gün sonu hatırlatması ve saati, hatırlatıcılar ve yeni hatırlatıcının iki süresi."),
             R("Eşitleme", "Drive bağlantısı ve durumu."),
-            R("Yardım", "Kullanım kılavuzu, Adım adım tanıtım, Tanıtım davetleri, Tanıtımı sıfırla, Kısayollar, Sürüm notları, Hata günlüğü. Altında sürüm numarası.")));
+            R("Yardım", "Kullanmayı öğren (kılavuz, kısayollar), Tanıtım (adım adım tanıtım, davetler, sıfırlama), Güncelleme (yeni sürümü denetle, kendiliğinden güncelle, sürüm notları) ve Sorun giderme (hata günlüğü). Kılavuz, kısayollar ya da sürüm notları açıkken sol üstteki ok Ayarlar'a döndürür. Altında sürüm numarası.")));
 
         Section("Notların güvende mi", "FilesPanel");
         Add(Table(new[] { "Durum", "Uygulamanın yaptığı" },

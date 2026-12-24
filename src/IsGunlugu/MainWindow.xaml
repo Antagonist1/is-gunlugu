@@ -2512,7 +2512,7 @@
 
                         <!-- Worked on this day, sitting under another day now: as it stood that evening, only what was finished here -->
                         <ItemsControl x:Name="EchoList" ItemsSource="{Binding EchoRows}" Focusable="False" Margin="0,0,0,8"
-                                      Visibility="{Binding HasEchoRows, Converter={StaticResource Visible}}">
+                                      Visibility="{Binding ShowEchoRows, Converter={StaticResource Visible}}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Button Command="{Binding OpenCommand}" Cursor="Hand" Margin="-10,0,-10,6" Foreground="{DynamicResource InkBrush}"
@@ -2894,6 +2894,9 @@
                     <DockPanel DockPanel.Dock="Top" Margin="24,16,20,10">
                         <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="{StaticResource IconClose}"
                                 Command="{Binding ToggleHelpCommand}" ToolTip="Kapat (Esc)" AutomationProperties.Name="Kısayolları kapat" />
+                        <Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" Content="{StaticResource IconLeft}" Margin="-8,0,6,0"
+                                Command="{Binding ToggleHelpCommand}" ToolTip="Ayarlar'a dön (Esc)" AutomationProperties.Name="Ayarlar'a dön"
+                                Visibility="{Binding HasSettingsToReturn, Converter={StaticResource Visible}}" />
                         <TextBlock Text="Kısayollar" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </DockPanel>
 
@@ -3251,11 +3254,21 @@
 
                     <!-- Yardım -->
                     <StackPanel Visibility="{Binding IsChecked, ElementName=SettingsTabHelp, Converter={StaticResource Visible}}">
+                        <TextBlock Text="KULLANMAYI ÖĞREN" Style="{StaticResource SettingsGroup}" />
                         <Border Style="{StaticResource SettingsCard}" Padding="0,2">
                             <StackPanel>
                                 <Button Style="{StaticResource SettingsLinkRow}" Command="{Binding OpenUserGuideCommand}">
                                     <StackPanel><TextBlock Text="Kullanım kılavuzu" Style="{StaticResource SettingsName}" /><TextBlock Text="Görselli kılavuz, uygulamanın içinde." Style="{StaticResource SettingsNote}" /></StackPanel>
                                 </Button>
+                                <Button Style="{StaticResource SettingsLinkRow}" Click="ShowShortcuts_Click">
+                                    <StackPanel><TextBlock Text="Kısayollar" Style="{StaticResource SettingsName}" /><TextBlock Text="Klavyeyle neler yapılır (F1)." Style="{StaticResource SettingsNote}" /></StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="TANITIM" Style="{StaticResource SettingsGroup}" />
+                        <Border Style="{StaticResource SettingsCard}" Padding="0,2">
+                            <StackPanel>
                                 <Button Style="{StaticResource SettingsLinkRow}" Click="ShowGuide_Click">
                                     <StackPanel><TextBlock Text="Adım adım tanıtım" Style="{StaticResource SettingsName}" /><TextBlock Text="Bulunduğun ekranı birkaç adımda anlatır." Style="{StaticResource SettingsNote}" /></StackPanel>
                                 </Button>
@@ -3272,16 +3285,41 @@
                                 <Button Style="{StaticResource SettingsLinkRow}" Command="{Binding ResetToursCommand}">
                                     <StackPanel><TextBlock Text="Tanıtımı sıfırla" Style="{StaticResource SettingsName}" /><TextBlock Text="Görülen bölümler unutulur, davetler en baştan başlar." Style="{StaticResource SettingsNote}" /></StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource SettingsLinkRow}" Click="ShowShortcuts_Click">
-                                    <StackPanel><TextBlock Text="Kısayollar" Style="{StaticResource SettingsName}" /><TextBlock Text="Klavyeyle neler yapılır (F1)." Style="{StaticResource SettingsNote}" /></StackPanel>
-                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="GÜNCELLEME" Style="{StaticResource SettingsGroup}" />
+                        <Border Style="{StaticResource SettingsCard}">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingsRow}">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Content="Şimdi denetle" Command="{Binding CheckUpdateCommand}"
+                                            VerticalAlignment="Center" Margin="12,0,0,0" />
+                                    <StackPanel>
+                                        <TextBlock Text="Yeni sürüm" Style="{StaticResource SettingsName}" />
+                                        <TextBlock Text="{Binding UpdateStatusText}" Style="{StaticResource SettingsNote}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <Border Style="{StaticResource SettingsDivider}" />
+                                <DockPanel Style="{StaticResource SettingsRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="12,0,0,0"
+                                              IsChecked="{Binding AutoUpdateOn}" AutomationProperties.Name="Kendiliğinden güncelle" />
+                                    <StackPanel>
+                                        <TextBlock Text="Kendiliğinden güncelle" Style="{StaticResource SettingsName}" />
+                                        <TextBlock Text="Yeni sürüm arka planda indirilip kurulur; sen yeniden başlatınca geçerli olur. Kapalıyken yalnız haber verilir." Style="{StaticResource SettingsNote}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <Border Style="{StaticResource SettingsDivider}" />
                                 <Button Style="{StaticResource SettingsLinkRow}" Command="{Binding ShowReleaseNotesCommand}">
                                     <StackPanel><TextBlock Text="Sürüm notları" Style="{StaticResource SettingsName}" /><TextBlock Text="Hangi sürümde ne değişti." Style="{StaticResource SettingsNote}" /></StackPanel>
                                 </Button>
-                                <Button Style="{StaticResource SettingsLinkRow}" Command="{Binding OpenErrorLogCommand}">
-                                    <StackPanel><TextBlock Text="Hata günlüğü" Style="{StaticResource SettingsName}" /><TextBlock Text="Beklenmeyen hataların kaydı; bir sorun bildirirken işe yarar." Style="{StaticResource SettingsNote}" /></StackPanel>
-                                </Button>
                             </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="SORUN GİDERME" Style="{StaticResource SettingsGroup}" />
+                        <Border Style="{StaticResource SettingsCard}" Padding="0,2">
+                            <Button Style="{StaticResource SettingsLinkRow}" Command="{Binding OpenErrorLogCommand}">
+                                <StackPanel><TextBlock Text="Hata günlüğü" Style="{StaticResource SettingsName}" /><TextBlock Text="Beklenmeyen hataların kaydı; bir sorun bildirirken işe yarar." Style="{StaticResource SettingsNote}" /></StackPanel>
+                            </Button>
                         </Border>
                     </StackPanel>
                     </Grid>
@@ -3303,6 +3341,19 @@
                 </StackPanel>
             </Border>
         </StackPanel>
+        <!-- A new version is out: at the bottom so it does not cover the day's arrows; a faint line under the title says what happens next -->
+        <Border Background="{DynamicResource CellBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1.5" CornerRadius="6" Padding="14,8" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,40,84"
+                Visibility="{Binding ShowUpdateBanner, Converter={StaticResource Visible}}">
+            <StackPanel Orientation="Horizontal">
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="{Binding UpdateBannerTitle}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding UpdateBannerNote}" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" MaxWidth="320" />
+                </StackPanel>
+                <Button Style="{StaticResource PrimaryButton}" Content="{Binding UpdateButtonText}" Command="{Binding UpdateButtonCommand}" Margin="0,0,6,0"
+                        VerticalAlignment="Center" IsEnabled="{Binding CanUpdateNow}" />
+                <Button Style="{StaticResource LinkButton}" Content="Sonra" Command="{Binding DismissUpdateCommand}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
         <Grid Background="#80000000" Visibility="{Binding IsConflictOpen, Converter={StaticResource Visible}}">
             <Border Background="{DynamicResource WindowBrush}" CornerRadius="8" Padding="24,20" Width="600" Margin="24"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -3372,6 +3423,9 @@
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="{StaticResource IconClose}"
                                     Command="{Binding CloseReleaseNotesCommand}" ToolTip="Kapat (Esc)" AutomationProperties.Name="Sürüm notlarını kapat" />
+                            <Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" Content="{StaticResource IconLeft}" Margin="-8,0,6,0"
+                                    Command="{Binding CloseReleaseNotesCommand}" ToolTip="Ayarlar'a dön (Esc)" AutomationProperties.Name="Ayarlar'a dön"
+                                    Visibility="{Binding HasSettingsToReturn, Converter={StaticResource Visible}}" />
                             <TextBlock Text="Sürüm notları" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
                         </DockPanel>
                     </Border>
