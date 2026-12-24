@@ -5,6 +5,7 @@
 #   ... -Buyuk   büyük güncelleme (0.9.x -> 0.10.0.100), yalnızca kullanıcı isteyince
 #   ... -Dene    hiçbir şeyi değiştirmeden çıkacak numarayı yazar
 #   ... -KasmaAtla  kasma testini (tests\Hiz\kasma-testi.ps1) çalıştırmaz; yalnızca kullanıcı isteyince (yanlış alarm, makine meşgul)
+# -Yayin ve -GitHub exe'nin yanına kurulum dosyasını da koyar (tools\paketle.ps1, Inno Setup gerekir).
 # Kapı: derleme, birim testleri ve kasma testi geçmezse hiçbir şey değişmez.
 # Numara dört parça, Windows'taki dosya sürümüyle aynı: dönem.büyük.yayın.GGDD. Son parçanın son iki hanesi
 # gün içi derleme, öncesi yayından sonraki çalışma günü: 0.9.1.302 = v0.9.1'den itibaren 3. gün, 2. derleme; sayım 1'den başlar, yayın günü 1. gündür.
@@ -127,6 +128,9 @@ if ($Yayin -or $GitHub) {
   Copy-Item $target (Join-Path $shelf 'IsGunlugu.exe') -Force
   [IO.File]::WriteAllText((Join-Path $shelf 'derleme.txt'), "GitHub: v$release`r`nDerleme: $full`r`nTarih: $today`r`n", $utf8)
   "GitHub için: $shelf\IsGunlugu.exe ($full)"
+  # Kurulum dosyası exe'nin yanına: IsGunlugu-0.9.1-setup.exe. Olmazsa numara ve exe yerinde kalır; sorun giderilince paketle.ps1 tek başına çalıştırılır.
+  try { & (Join-Path $PSScriptRoot 'paketle.ps1') -Surum $release -Exe (Join-Path $shelf 'IsGunlugu.exe') -Cikis $shelf | Out-Host }
+  catch { throw "Kurulum dosyası yapılamadı: $($_.Exception.Message)`n$full derlendi ve numara verildi; sorunu giderip şunu çalıştır: tools\paketle.ps1 -Surum $release -Exe $shelf\IsGunlugu.exe -Cikis $shelf" }
 }
 
 [IO.File]::WriteAllText($stateFile, "$full $today`r`n", $utf8)

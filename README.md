@@ -23,7 +23,7 @@ Ayrıntılı anlatım [kullanım kılavuzunda](https://antagonist1.github.io/is-
 
 ## İndir
 
-Son sürüm [Releases](https://github.com/Antagonist1/is-gunlugu/releases) sayfasında. `IsGunlugu.exe` kurulum istemez: indirip çalıştırman yeterli. Windows 10 ve 11'de .NET Framework 4.8 zaten yüklüdür.
+Son sürüm [Releases](https://github.com/Antagonist1/is-gunlugu/releases) sayfasında. İki yol var: `IsGunlugu.exe` kurulum istemez, indirip çalıştırman yeterli; `IsGunlugu-…-setup.exe` ise yönetici izni istemeden kurar, Başlat menüsüne kısayol koyar ve Ayarlar › Uygulamalar'dan kaldırılır. Windows 10 ve 11'de .NET Framework 4.8 zaten yüklüdür.
 
 Exe imzasız olduğu için Windows ilk açılışta "Windows kişisel bilgisayarınızı korudu" diyebilir. **Ek bilgi → Yine de çalıştır** ile açılır.
 

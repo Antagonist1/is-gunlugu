@@ -23,7 +23,7 @@ The app's interface is in Turkish only for now.
 
 ## Download
 
-The latest version is on the [Releases](https://github.com/Antagonist1/is-gunlugu/releases) page. `IsGunlugu.exe` needs no installation: download it and run it. Windows 10 and 11 already have the .NET Framework 4.8 it needs.
+The latest version is on the [Releases](https://github.com/Antagonist1/is-gunlugu/releases) page. There are two ways: `IsGunlugu.exe` needs no installation, just download and run it; `IsGunlugu-…-setup.exe` installs without asking for administrator rights, adds a Start menu shortcut and is removed from Settings › Apps. Windows 10 and 11 already have the .NET Framework 4.8 it needs.
 
 The exe is not signed, so on first launch Windows may say "Windows protected your PC". Choose **More info → Run anyway** to open it.
 

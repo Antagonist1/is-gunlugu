@@ -9,6 +9,10 @@ Program derleme numarasını göstermez. 1.6–1.8 diye çıkan eski sürümler 
 
 ## [Unreleased]
 
+### Added
+
+- kurulum dosyası: sürüm sayfasında exe'nin yanında `IsGunlugu-…-setup.exe` de var; yönetici izni istemeden kurar, Başlat menüsüne kısayol koyar, kaldırınca notlarına dokunmaz
+
 ## [0.9.2] - 2026-12-24
 
 Program artık yeni sürümü GitHub'dan kendisi buluyor ve tek tuşla kuruyor. Ayarlar'ın Yardım sekmesi düzenlendi ve kılavuzdan, kısayollardan, sürüm notlarından Ayarlar'a geri dönülüyor.
