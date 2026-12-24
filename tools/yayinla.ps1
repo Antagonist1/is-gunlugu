@@ -32,18 +32,6 @@ $short = if ($day -le 1) { $release } else { "$release.$day" }
 "Yeni sürüm: $full (programda $release, sürüm notlarında $short)"
 if ($Dene) { return }
 
-# 2. Derle ve test et; biri başarısızsa hiçbir şey değişmez.
-dotnet build (Join-Path $root 'src\IsGunlugu\IsGunlugu.csproj') -c Release -nologo -v q "-p:Version=$full" | Out-Host
-if ($LASTEXITCODE) { throw 'Derleme başarısız, hiçbir şey değişmedi.' }
-dotnet test (Join-Path $root 'tests\IsGunlugu.Tests\IsGunlugu.Tests.csproj') -nologo -v q | Select-String 'Başarılı!|Başarısız!|Passed!|Failed!' | Out-Host
-if ($LASTEXITCODE) { throw 'Testler başarısız, hiçbir şey değişmedi.' }
-# Kasma testi: gerçek pencerede sık işlemlerin süresi; sınırı aşan varsa yayın durur. Kendi geçici klasöründe çalışır (gerçek notlara dokunmaz).
-if ($KasmaAtla) { 'Kasma testi atlandı (-KasmaAtla).' }
-else {
-  & powershell -STA -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tests\Hiz\kasma-testi.ps1') | Out-Host
-  if ($LASTEXITCODE) { throw 'Kasma testi başarısız (bir işlem sınırı aştı), hiçbir şey değişmedi.' }
-}
-
 # 3. Sürüm notları: [Unreleased] maddeleri günün sürümüne taşınır, numarasız maddelere tam numara eklenir.
 $clPath = Join-Path $root 'CHANGELOG.md'
 $text = [IO.File]::ReadAllText($clPath, $utf8)
@@ -56,8 +44,10 @@ $u = $lines.IndexOf('## [Unreleased]')
 if ($u -lt 0) { throw 'CHANGELOG.md içinde ## [Unreleased] bulunamadı.' }
 $n = NextHeader ($u + 1)
 $sections = [ordered]@{}; $current = $null
+$summary = New-Object 'System.Collections.Generic.List[string]'   # sürümün ana özeti: ilk ### başlığından önceki düz paragraf
 for ($i = $u + 1; $i -lt $n; $i++) {
   $line = $lines[$i]
+  if (-not $current -and $line.Trim() -ne '' -and -not $line.StartsWith('#') -and -not $line.StartsWith('- ')) { $summary.Add($line) }
   if ($line.StartsWith('### ')) { $current = $line.Substring(4).Trim(); if (-not $sections.Contains($current)) { $sections[$current] = New-Object 'System.Collections.Generic.List[string]' } }
   elseif ($line.StartsWith('- ') -and $current) { $sections[$current].Add($line) }
 }
@@ -66,6 +56,9 @@ $lines.Insert($u + 1, '')
 $n = $u + 2
 
 if ($n -lt $lines.Count -and $lines[$n] -match ('^## \[' + [regex]::Escape($short) + '\]')) {
+  # Aynı günün başlığı: özeti yoksa eklenir, varsa dokunulmaz.
+  $hasSummary = $n + 2 -lt $lines.Count -and $lines[$n + 1] -eq '' -and $lines[$n + 2].Trim() -ne '' -and -not $lines[$n + 2].StartsWith('#')
+  if ($summary.Count -gt 0 -and -not $hasSummary) { $lines.InsertRange($n + 1, [string[]](@('') + $summary)) }
   foreach ($name in $sections.Keys) {
     $end = NextHeader ($n + 1)
     $k = -1
@@ -83,6 +76,7 @@ if ($n -lt $lines.Count -and $lines[$n] -match ('^## \[' + [regex]::Escape($shor
 }
 else {
   $block = @("## [$short] - $today", '')
+  if ($summary.Count -gt 0) { $block += $summary; $block += '' }
   foreach ($name in $sections.Keys) { $block += "### $name"; $block += ''; $block += $sections[$name]; $block += '' }
   $lines.InsertRange($n, [string[]]$block)
 }
@@ -90,6 +84,28 @@ else {
 $end = NextHeader ($n + 1)
 for ($i = $n + 1; $i -lt $end; $i++) {
   if ($lines[$i].StartsWith('- ') -and $lines[$i] -notmatch '\[\d+\.\d+\.\d+\.\d+\]\s*$') { $lines[$i] = $lines[$i].TrimEnd() + " [$full]" }
+}
+
+# Derleme CHANGELOG.md'yi exe'nin içine gömer: notlar derlemeden ÖNCE yazılır ki exe kendi sürümünün notunu taşısın.
+# Kapı geçmezse dosya eski hâline döner ("hiçbir şey değişmez").
+$clBackup = $text
+[IO.File]::WriteAllText($clPath, ($lines -join $nl), $utf8)
+try {
+  # 2. (yukarıda, notlar yazıldıktan sonra) Derle ve test et; biri başarısızsa hiçbir şey değişmez.
+  dotnet build (Join-Path $root 'src\IsGunlugu\IsGunlugu.csproj') -c Release -nologo -v q "-p:Version=$full" | Out-Host
+  if ($LASTEXITCODE) { throw 'Derleme başarısız, hiçbir şey değişmedi.' }
+  dotnet test (Join-Path $root 'tests\IsGunlugu.Tests\IsGunlugu.Tests.csproj') -nologo -v q | Select-String 'Başarılı!|Başarısız!|Passed!|Failed!' | Out-Host
+  if ($LASTEXITCODE) { throw 'Testler başarısız, hiçbir şey değişmedi.' }
+  # Kasma testi: gerçek pencerede sık işlemlerin süresi; sınırı aşan varsa yayın durur. Kendi geçici klasöründe çalışır (gerçek notlara dokunmaz).
+  if ($KasmaAtla) { 'Kasma testi atlandı (-KasmaAtla).' }
+  else {
+    & powershell -STA -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'tests\Hiz\kasma-testi.ps1') | Out-Host
+    if ($LASTEXITCODE) { throw 'Kasma testi başarısız (bir işlem sınırı aştı), hiçbir şey değişmedi.' }
+  }
+}
+catch {
+  [IO.File]::WriteAllText($clPath, $clBackup, $utf8)
+  throw
 }
 
 # 4. Exe publish klasörüne: açık program kendi exe'sini kilitler ama yeniden adlandırmaya izin verir.
@@ -113,6 +129,5 @@ if ($Yayin -or $GitHub) {
   "GitHub için: $shelf\IsGunlugu.exe ($full)"
 }
 
-[IO.File]::WriteAllText($clPath, ($lines -join $nl), $utf8)
 [IO.File]::WriteAllText($stateFile, "$full $today`r`n", $utf8)
 "Yayınlandı: $target ($full). Program açıksa kapatıp açınca yeni sürüm gelir."
